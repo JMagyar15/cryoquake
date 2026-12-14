@@ -104,7 +104,11 @@ class ChunkDetection(SeismicChunk):
                     def simf(ccs):
                         return _calc_n_mean(ccs, num)
                     detections, _ = correlation_detector(split_stream,template_streams,thresholds,dist,template_names=template_names,similarity_func=simf,template_magnitudes=True)
-
+                elif method == 'nanmax':
+                    def simf(ccs):
+                        return _calc_max(ccs)
+                    detections, _ = correlation_detector(split_stream,template_streams,thresholds,dist,template_names=template_names,similarity_func=simf,template_magnitudes=True)
+                
                 else:
                     detections, _ = correlation_detector(split_stream,template_streams,thresholds,dist,template_names=template_names,template_magnitudes=True) 
 
@@ -185,6 +189,22 @@ def _calc_n_mean(stream,num):
     top_n = matrix[-num:,:]
 
     return Trace(data=np.nanmean(top_n, axis=0), header=header)
+
+def _calc_max(stream):
+    from obspy.core import Trace
+    """
+    Return trace with nanmean of traces in stream.
+    """
+    if len(stream) == 0:
+        return stream
+    matrix = np.array([tr.data for tr in stream])
+    header = dict(sampling_rate=stream[0].stats.sampling_rate,
+                  starttime=stream[0].stats.starttime)
+
+    max_sim = np.nanmax(matrix,axis=0)
+
+    return Trace(data=max_sim, header=header)
+
 
 
 """

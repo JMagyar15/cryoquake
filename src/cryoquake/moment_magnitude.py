@@ -187,7 +187,6 @@ def StationMomentMagnitude(disp_stream,arrivals,freqmin=0,freqmax=np.inf,rho=912
         theta = ufloat(theta_dict[sta],theta_unc_dict[sta])
         M0 = 4*np.pi*u_rho*u_v**3*r*exp(logomega0) / (u_A_rad * 2*cos(theta))
         Mw = 2/3 * log10(M0) - 6.0
-
         station_mags.at[sta,'M0'] = M0.nominal_value
         station_mags.at[sta,'dM0'] = M0.std_dev
         station_mags.at[sta,'Mw'] = Mw.nominal_value
@@ -206,6 +205,9 @@ def CombinedMomentMagnitude(station_mags):
 
     M0_vals = np.array(M0_vals)
     M0_sd = np.array(M0_sd)
+
+    M0_vals[M0_vals<=1e-9] = np.nan
+    M0_sd[M0_sd<=1e-9] = np.nan
 
     M0_ave = np.nansum(M0_vals/(M0_sd**2)) / np.nansum(1/M0_sd**2)
     M0_ave_sd = 1 / np.sqrt(np.nansum(1/M0_sd**2))
